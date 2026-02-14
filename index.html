@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Target Lemak - Modern Meathead Style</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        input:focus, select:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 1px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-slate-900 mb-2">Kalkulator Target Lemak Tubuh</h1>
+            <p class="text-slate-600 italic">Inspirasi Metodologi Modern Meathead</p>
+        </div>
+
+        <div class="card p-6 md:p-8">
+            <!-- Penjelasan Area Input -->
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-blue-700">
+                            <strong>Prinsip:</strong> Kalkulator ini menggunakan asumsi bahwa <strong>Bobot Murni (Lean Body Mass)</strong> Anda akan dianggap tetap/konstan selama proses penurunan berat badan. Artinya, seluruh berat yang hilang diasumsikan murni berasal dari massa lemak.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Input -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Berat Badan Sekarang (kg)</label>
+                    <input type="number" id="currentWeight" placeholder="Contoh: 70" class="w-full p-3 border border-slate-300 rounded-lg text-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Body Fat Sekarang (%)</label>
+                    <input type="number" id="currentBF" placeholder="Contoh: 34" class="w-full p-3 border border-slate-300 rounded-lg text-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Target Body Fat (%)</label>
+                    <input type="number" id="targetBF" placeholder="Contoh: 27" class="w-full p-3 border border-slate-300 rounded-lg text-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Laju Penurunan / Minggu</label>
+                    <select id="weeklyRate" class="w-full p-3 border border-slate-300 rounded-lg text-lg bg-white">
+                        <option value="0.4">0.4 kg / minggu</option>
+                        <option value="0.5" selected>0.5 kg / minggu</option>
+                        <option value="0.6">0.6 kg / minggu</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="calculate()" class="w-full mt-8 bg-slate-900 text-white font-bold py-4 rounded-lg hover:bg-slate-800 transition duration-200 shadow-lg">
+                HITUNG TARGET SAYA
+            </button>
+
+            <!-- Output Section (Hidden by default) -->
+            <div id="resultArea" class="hidden mt-10 pt-8 border-t border-slate-200">
+                <h3 class="text-xl font-bold text-slate-900 mb-6 flex items-center">
+                    <span class="mr-2">📊</span> Hasil Analisis Target
+                </h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Bobot Murni (BM) Awal</p>
+                        <p class="text-2xl font-bold text-slate-900"><span id="lbmKg">0</span> <span class="text-sm font-normal text-slate-500">kg</span></p>
+                    </div>
+                    
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Prosentase BM Baru</p>
+                        <p class="text-2xl font-bold text-slate-900"><span id="newLbmPercent">0</span> <span class="text-sm font-normal text-slate-500">%</span></p>
+                    </div>
+
+                    <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                        <p class="text-xs text-blue-600 uppercase tracking-wider font-semibold italic">Berat Badan Baru (Target)</p>
+                        <p class="text-3xl font-bold text-blue-700"><span id="newWeight">0</span> <span class="text-sm font-normal text-blue-500">kg</span></p>
+                    </div>
+
+                    <div class="p-4 bg-red-50 rounded-xl border border-red-100">
+                        <p class="text-xs text-red-600 uppercase tracking-wider font-semibold">Total Penurunan Lemak</p>
+                        <p class="text-3xl font-bold text-red-700"><span id="fatLoss">0</span> <span class="text-sm font-normal text-red-500">kg</span></p>
+                    </div>
+                </div>
+
+                <!-- Time Needed Card -->
+                <div class="mt-4 p-6 bg-emerald-50 rounded-xl border border-emerald-100 text-center">
+                    <p class="text-sm text-emerald-600 font-semibold mb-1">ESTIMASI WAKTU PENCAPAIAN</p>
+                    <p class="text-4xl font-bold text-emerald-700"><span id="weeksNeeded">0</span> <span class="text-lg font-normal">Minggu</span></p>
+                    <p class="text-xs text-emerald-500 mt-2 italic">*Dengan asumsi konsistensi pada laju penurunan yang dipilih</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center text-slate-400 text-sm">
+            <p>&copy; 2024 Modern Meathead Logic - Dirancang untuk Edukasi Fitness</p>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            // Get values from input
+            const weight = parseFloat(document.getElementById('currentWeight').value);
+            const currentBF = parseFloat(document.getElementById('currentBF').value);
+            const targetBF = parseFloat(document.getElementById('targetBF').value);
+            const rate = parseFloat(document.getElementById('weeklyRate').value);
+
+            // Validation
+            if (isNaN(weight) || isNaN(currentBF) || isNaN(targetBF)) {
+                alert("Harap masukkan angka yang valid di semua kolom.");
+                return;
+            }
+
+            if (targetBF >= currentBF) {
+                alert("Target Body Fat harus lebih rendah dari Body Fat saat ini.");
+                return;
+            }
+
+            // 1. Cari Bobot Murni (BM) Awal dalam kg
+            const currentLbmPercent = (100 - currentBF) / 100;
+            const lbmKg = weight * currentLbmPercent;
+
+            // 2. Tentukan Persentase BM pada Target Baru
+            const newLbmPercent = 100 - targetBF;
+
+            // 3. Hitung Berat Badan (BB) Baru
+            // Rumus: BB Baru = Bobot Murni / (New LBM % / 100)
+            const bbBaru = lbmKg / (newLbmPercent / 100);
+
+            // 4. Hitung Total Penurunan Lemak (kg)
+            const fatLossKg = weight - bbBaru;
+
+            // 5. Hitung Waktu yang Dibutuhkan (Minggu)
+            const weeks = fatLossKg / rate;
+
+            // Update UI
+            document.getElementById('lbmKg').innerText = lbmKg.toFixed(2);
+            document.getElementById('newLbmPercent').innerText = newLbmPercent;
+            document.getElementById('newWeight').innerText = bbBaru.toFixed(2);
+            document.getElementById('fatLoss').innerText = fatLossKg.toFixed(2);
+            document.getElementById('weeksNeeded').innerText = weeks.toFixed(1);
+
+            // Show Result Area
+            const resultArea = document.getElementById('resultArea');
+            resultArea.classList.remove('hidden');
+            
+            // Smooth scroll to results
+            resultArea.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
